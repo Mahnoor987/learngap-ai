@@ -89,8 +89,16 @@ def pct(x) -> str:
     return "–" if x is None else f"{x:.0%}"
 
 
-def goto(page, **kw):
+def leave_topic():
+    """Close an open topic page. The topic is also in the address bar when it was opened from a link, so that has to go too,
+    otherwise the next rerun reads it from there and opens the topic again."""
     st.session_state.pop("open_topic", None)
+    if "topic" in st.query_params:
+        st.query_params.clear()
+
+
+def goto(page, **kw):
+    leave_topic()
     st.session_state["page"] = page
     st.session_state.update(kw)
 
@@ -166,7 +174,7 @@ if st.query_params.get("page") in PAGES and not st.session_state.get("_qp_page_d
 with st.sidebar:
     st.markdown(theme.brand_html(), unsafe_allow_html=True)
     st.caption("Your course-grounded study companion")
-    st.radio("Navigate", PAGES, key="page", label_visibility="collapsed", on_change=lambda: st.session_state.pop("open_topic", None))
+    st.radio("Navigate", PAGES, key="page", label_visibility="collapsed", on_change=leave_topic)
     st.divider()
     if not llm.online:
         st.warning("Offline mode. Add GEMINI_API_KEY to the .env file for explanations, smarter quizzes and chat.")
@@ -308,8 +316,7 @@ def topic_page(course: dict, cid: str):
     g = diagnose.build_graph(course)
     e = est.get(cid)
     if st.button("← Back to the topics", key="topic_back"):
-        st.session_state.pop("open_topic", None)
-        st.query_params.clear()
+        leave_topic()
         st.rerun()
     st.title(nm[cid].replace("[", "\\[").replace("]", "\\]"))
     st.caption(course["name"])

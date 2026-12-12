@@ -106,7 +106,7 @@ def goto(page, **kw):
 def pick_course(key="course_pick"):
     names = store.list_courses()
     if not names:
-        st.info("No courses yet. Open My Courses to add one, or load the sample course.")
+        st.info("No courses yet. Open My Courses to add one, or load the three sample courses.")
         return None
     default = st.session_state.get("focus_course")
     idx = names.index(default) if default in names else 0
@@ -718,7 +718,7 @@ if page == "Dashboard":
         has_key = llm.online
         gc_ok = classroom.is_connected()
         steps = [
-            ("1", "Add a course", "Create one, import folders from the materials folder, or try the sample course.", "Open My Courses", "wl_courses", False),
+            ("1", "Add a course", "Create one, import folders from the materials folder, or try the three sample courses.", "Open My Courses", "wl_courses", False),
             ("2", "Bring in your material", "Upload slides and quiz marks, or connect Google Classroom (Google's own sign-in, read-only).", "Connect or upload", "wl_material", gc_ok),
             ("3", "Switch on the AI helper", "Optional: put a free Gemini key in the .env file (see README) for quizzes, explanations and chat." if not has_key else "Gemini is connected.", "Setup help", "wl_ai", has_key),
         ]
@@ -1003,9 +1003,9 @@ elif page == "My Courses":
     with top[1]:
         st.write("")
         st.write("")
-        if st.button("Load the sample course"):
-            with st.spinner("Building the sample course…"):
-                pipeline.load_sample(store, MATERIALS / "_sample_files", llm)
+        if st.button("Load the 3 sample courses"):
+            with st.spinner("Building the sample courses (slides, PDFs, HTML pages, a notebook and graded work)…"):
+                pipeline.load_all_samples(store, MATERIALS / "_sample_files", llm)
             st.session_state["focus_course"] = "Machine Learning (sample)"
             st.rerun()
     with top[2]:

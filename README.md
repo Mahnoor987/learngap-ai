@@ -13,8 +13,18 @@ scheme, and answers questions from your slides with the source shown.
    The app also works without a key (offline mode), but explanations, smarter quizzes and chat need it.
 4. Double-click **run.bat**. Your browser opens the app.
 
+
+## Sample data
+
+*My Courses > Load the 3 sample courses* builds three synthetic courses in a few seconds: **Machine Learning**,
+**Tools and Techniques** and **Statistical and Mathematical Methods**. Each has lecture material in mixed formats
+(PowerPoint, PDF notes, HTML pages, a Jupyter notebook), a course outline with grading weights, and graded quizzes,
+an assignment and a midterm with marks, plus an exam date. Each sample student has a planted gap (derivatives, SQL,
+probability) so you can watch the root-cause analysis find it. The files are in [`sample_data/`](sample_data); nothing
+in them is real course material or real marks.
+
 ## Using it
-1. **My Courses** > *Load the sample course* to see everything working straight away.
+1. **My Courses** > *Load the 3 sample courses* to see everything working straight away.
 2. For your own courses, either upload files on the *Files* tab, or put each course in its own folder
    inside `materials\` (for example `materials\Machine Learning\...`) and press
    *Import course folders from the materials folder*.
@@ -28,7 +38,7 @@ Scanned pages and photos are read by Gemini when a key is set. Always check extr
 
 ## First run for a new user
 There is no LearnGap account or login: it runs on your own computer and keeps your data in the `data` folder.
-- **Start:** open **My Courses** and create a course, load the sample course, or import folders from `materials\`.
+- **Start:** open **My Courses** and create a course, load the 3 sample courses, or import folders from `materials\`.
 - **Gemini key (optional):** put your own free key in `.env` for explanations, smarter quizzes, chat and reading scans.
   Without it LearnGap works offline.
 - **Google Classroom (optional):** follow `SETUP_GOOGLE.md` once to create your own `credentials.json`, then press

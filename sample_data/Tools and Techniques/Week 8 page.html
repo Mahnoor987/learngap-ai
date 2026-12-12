@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Lecture notes</title></head><body>
+<h2>Lecture 8: APIs and web scraping (1/3)</h2>
+<p>An API lets one program talk to another over HTTP. A request names a URL, a method such as GET and optional parameters; the server answers with a status code and a body, usually JSON. A status of 200 means success and 404 means not found. The response is usually parsed into a Python dictionary, and pip installs the requests package.</p>
+<h2>Lecture 8: APIs and web scraping (2/3)</h2>
+<p>Many APIs need an API key or OAuth to identify the caller. Keys are secrets and must never be committed to a repository. Rate limits restrict how many requests are allowed per minute.</p>
+<h2>Lecture 8: APIs and web scraping (3/3)</h2>
+<p>Web scraping extracts data from HTML pages when no API exists. A parser such as BeautifulSoup finds elements by tag and class. Check the robots file and the terms of use first, and be polite by slowing down requests.</p>
+</body></html>

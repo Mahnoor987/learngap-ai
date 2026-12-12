@@ -209,6 +209,45 @@ def load_sample(store, folder, llm=None, name: str = "Machine Learning (sample)"
     return course
 
 
+ML_SAMPLE_NAME = "Machine Learning (sample)"
+ML_EXAM_IN_DAYS = 16
+
+
+def load_sample_course(store, name: str, folder, llm=None, today=None) -> dict:
+    """Build one of the extra sample courses (Tools and Techniques, Statistical and Mathematical Methods)."""
+    import datetime as dt
+    from . import sample_courses as sc
+
+    spec = sc.SAMPLE_COURSES[name]
+    files = sc.write_course_files(name, Path(folder) / spec["folder"])
+    course = new_course(name)
+    rep = add_files(course, files["lectures"] + [files["outline"]] + files["assessments"], llm)
+    comp_of = {f: c for f, (c, _) in spec["assessments"].items()}
+    day = 86400.0
+    for i, doc in enumerate(rep["assessments"]):
+        add_assessment(course, doc, comp_of[doc["name"]], spec["marks"][doc["name"]],
+                       ts=time.time() - (len(rep["assessments"]) - i) * 14 * day)
+    set_components(course, spec["components"])
+    course["settings"]["exam_date"] = ((today or dt.date.today()) + dt.timedelta(days=spec["exam_in_days"])).isoformat()
+    store.save(course)
+    return course
+
+
+def load_all_samples(store, folder, llm=None, today=None) -> list[str]:
+    """Load the three sample courses, each with its own files, marks and exam date. Returns their names."""
+    import datetime as dt
+    from . import sample_courses as sc
+
+    folder = Path(folder)
+    ml = load_sample(store, folder, llm)
+    ml["settings"]["exam_date"] = ((today or dt.date.today()) + dt.timedelta(days=ML_EXAM_IN_DAYS)).isoformat()
+    store.save(ml)
+    names = [ml["name"]]
+    for name in sc.SAMPLE_COURSES:
+        names.append(load_sample_course(store, name, folder, llm, today)["name"])
+    return names
+
+
 def add_graded_item(course: dict, key: str, title: str, earned: float | None, max_marks: float, text: str,
                     component: str, ts: float | None = None, group: str | None = None, question: str | None = None) -> bool:
     """Add or update ONE graded item (e.g. imported from Classroom). Returns True if it was new."""

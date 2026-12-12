@@ -120,8 +120,10 @@ def _html_units(path):
     pr = P()
     pr.feed(raw)
     pr.flush()
-    text = "\n".join(pr.parts)
-    return [(f"section {i}", t) for i, t in enumerate(_split_long(text, 900), 1)]
+    units = []
+    for part in pr.parts:   # one unit per heading section, so a citation can point at the right section
+        units.extend(_split_long(part, 900))
+    return [(f"section {i}", t) for i, t in enumerate(units, 1)]
 
 
 def _ipynb_units(path):

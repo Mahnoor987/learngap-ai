@@ -142,3 +142,37 @@ def test_store_roundtrip():
     c = new_course("Stats 101")
     s.save(c)
     assert s.list_courses() == ["Stats 101"] and s.load("Stats 101")["name"] == "Stats 101"
+
+
+# ---- the three sample courses -------------------------------------------------------------------------------------
+def _all_samples():
+    import tempfile
+    from pathlib import Path
+    tmp = Path(tempfile.mkdtemp())
+    store = Store(tmp)
+    names = pipeline.load_all_samples(store, tmp / "files")
+    return {n: store.load(n) for n in names}
+
+
+def test_three_sample_courses_in_mixed_file_types():
+    courses = _all_samples()
+    assert len(courses) == 3
+    for n, c in courses.items():
+        assert 9 <= len(c["concepts"]) <= 13, n
+        assert all(it["concepts"] for it in c["items"]), n
+        assert c["settings"]["exam_date"], n
+    for n in ("Tools and Techniques (sample)", "Statistical and Mathematical Methods (sample)"):
+        exts = {d["name"].rsplit(".", 1)[1] for d in courses[n]["docs"]}
+        assert {"pptx", "pdf", "html", "ipynb", "docx"} <= exts, n
+        assert len(courses[n]["edges"]) >= 6, n
+
+
+def test_sample_stories_root_causes():
+    courses = _all_samples()
+    for name, expected in (("Tools and Techniques (sample)", "SQL queries and joins"),
+                           ("Statistical and Mathematical Methods (sample)", "Probability and random variables")):
+        c = courses[name]
+        est = mastery.estimate(c)
+        names = {k["id"]: k["name"] for k in c["concepts"]}
+        rc = diagnose.root_causes(diagnose.build_graph(c), est)
+        assert expected in {names[r["concept"]] for r in rc[:2]}, name

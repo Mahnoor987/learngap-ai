@@ -110,6 +110,7 @@ def _top_terms(model: TextModel, rows: list[int], n: int = 8) -> list[str]:
 
 def _title_of(text: str) -> str:
     first = text.strip().splitlines()[0] if text.strip() else ""
+    first = re.sub(r"^#{1,6}\s+", "", first)   # a markdown heading from a notebook or notes file
     first = re.sub(r"^(?:lecture|lec|week|chapter|unit|module)\s*\d+\s*[:.\-\u2013]\s*", "", first, flags=re.I)
     first = re.sub(r"\s*\(\d+/\d+\)\s*$", "", first).strip()
     return first
@@ -253,6 +254,15 @@ def infer_prerequisites(model: TextModel, chunks: list[dict], concepts: list[dic
             return 0.0
         return float(np.mean([bool(keys & r) for r in rows]))
 
+    # Some courses (tools, software) have topics that share few words, so no pair reaches the similarity floor.
+    # Then the floor drops to the middle of this course's own similarities, and a link must also show that the later
+    # topic really uses the earlier topic's terms (asymmetry above zero).
+    pairs = [float(sim[i, j]) for i, a in enumerate(concepts) for j, b in enumerate(concepts)
+             if i != j and a["position"] + 0.02 < b["position"]]
+    sparse = bool(pairs) and float(np.percentile(pairs, 75)) < min_sim
+    floor = float(np.percentile(pairs, 40)) if sparse else min_sim
+    need_asym = 0.05 if sparse else min_asym
+
     cand: dict[str, list] = {c["id"]: [] for c in concepts}
     for i, a in enumerate(concepts):
         for j, b in enumerate(concepts):
@@ -260,7 +270,7 @@ def infer_prerequisites(model: TextModel, chunks: list[dict], concepts: list[dic
                 continue
             asym = usage(a, b) - usage(b, a)
             s = float(sim[i, j])
-            if asym > min_asym and s > min_sim:
+            if asym > need_asym and s > floor:
                 cand[b["id"]].append(((1 - w_asym) * s + w_asym * asym, a["id"]))
     edges = []
     for dst, lst in cand.items():

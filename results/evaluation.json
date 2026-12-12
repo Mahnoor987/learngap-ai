@@ -1,0 +1,95 @@
+{
+ "structure": {
+  "concepts_found": 12,
+  "lectures": 11,
+  "lectures_covered": 11,
+  "prereq_precision": 0.7857142857142857,
+  "prereq_recall": 0.6875,
+  "prereq_f1": 0.7333333333333334,
+  "edges_predicted": 14,
+  "question_link_top1": 1.0,
+  "question_link_top2": 1.0,
+  "retrieval_hit_at_3": 1.0
+ },
+ "diagnosis": {
+  "true graph, ~1.5 items/topic": {
+   "root_cause_top1": 0.5966666666666667,
+   "naive_top1": 0.27,
+   "root_cause_precision_at_k": 0.5316666666666666,
+   "naive_precision_at_k": 0.26
+  },
+  "inferred graph, ~1.5 items/topic": {
+   "root_cause_top1": 0.43333333333333335,
+   "naive_top1": 0.29,
+   "root_cause_precision_at_k": 0.43166666666666664,
+   "naive_precision_at_k": 0.2866666666666667
+  },
+  "true graph, ~3 items/topic": {
+   "root_cause_top1": 0.67,
+   "naive_top1": 0.2633333333333333,
+   "root_cause_precision_at_k": 0.6,
+   "naive_precision_at_k": 0.27
+  },
+  "inferred graph, ~3 items/topic": {
+   "root_cause_top1": 0.5166666666666667,
+   "naive_top1": 0.27,
+   "root_cause_precision_at_k": 0.5033333333333333,
+   "naive_precision_at_k": 0.2783333333333333
+  },
+  "true graph, ~6 items/topic": {
+   "root_cause_top1": 0.7133333333333334,
+   "naive_top1": 0.22333333333333333,
+   "root_cause_precision_at_k": 0.6666666666666666,
+   "naive_precision_at_k": 0.245
+  },
+  "inferred graph, ~6 items/topic": {
+   "root_cause_top1": 0.5033333333333333,
+   "naive_top1": 0.25,
+   "root_cause_precision_at_k": 0.5166666666666667,
+   "naive_precision_at_k": 0.2833333333333333
+  }
+ },
+ "tracking": {
+  "BKT-like learners": {
+   "global mean": {
+    "auc": 0.5,
+    "log_loss": 0.6593122754001176
+   },
+   "running accuracy": {
+    "auc": 0.6717517812371706,
+    "log_loss": 0.6559343672952614
+   },
+   "Bayesian Beta (recency)": {
+    "auc": 0.6882998416797171,
+    "log_loss": 0.6469239569378182
+   },
+   "BKT (fitted)": {
+    "auc": 0.7444365480818806,
+    "log_loss": 0.5717667678893205
+   }
+  },
+  "gradual-growth learners": {
+   "global mean": {
+    "auc": 0.5,
+    "log_loss": 0.5518281812594412
+   },
+   "running accuracy": {
+    "auc": 0.6711872339783052,
+    "log_loss": 0.6172942723851688
+   },
+   "Bayesian Beta (recency)": {
+    "auc": 0.6953952939981526,
+    "log_loss": 0.5934359134328732
+   },
+   "BKT (fitted)": {
+    "auc": 0.7920573350957163,
+    "log_loss": 0.45523604970426995
+   }
+  }
+ },
+ "calibration_90pct_interval": {
+  "1 graded item(s)": 0.949,
+  "2 graded item(s)": 0.9485,
+  "4 graded item(s)": 0.94825
+ }
+}

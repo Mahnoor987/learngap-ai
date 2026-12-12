@@ -1,0 +1,19 @@
+# secrets and sign-in tokens: never publish
+.env
+.env.*
+!.env.example
+credentials.json
+client_secret*.json
+*token*.json
+
+# your own data and course files
+data/
+static/
+materials/*
+!materials/.gitkeep
+
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

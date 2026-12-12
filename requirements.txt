@@ -1,0 +1,16 @@
+streamlit>=1.35
+pandas
+numpy
+scikit-learn
+scipy
+networkx
+pdfplumber
+pypdf
+python-pptx
+python-docx
+google-genai
+python-dotenv
+reportlab
+pytest
+google-api-python-client
+google-auth-oauthlib

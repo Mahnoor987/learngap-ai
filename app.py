@@ -1009,13 +1009,15 @@ elif page == "My Courses":
         names_now = store.list_courses()
         has_real = any(not pipeline.is_sample(n) for n in names_now)
         has_sample = any(pipeline.is_sample(n) for n in names_now)
-        if has_real:
-            st.caption("The sample courses are only for trying the app. They are not offered while you have your own courses.")
-        elif has_sample:
+        if has_sample:
+            if has_real:
+                st.caption("Your own courses are mixed with the sample courses.")
             if st.button("Remove the sample courses"):
                 pipeline.remove_samples(store)
                 st.session_state.pop("focus_course", None)
                 st.rerun()
+        elif has_real:
+            st.caption("The sample courses are only for trying the app. They are not offered while you have your own courses.")
         elif st.button("Load the 3 sample courses"):
             with st.spinner("Building the sample courses (slides, PDFs, HTML pages, a notebook and graded work)…"):
                 pipeline.load_all_samples(store, MATERIALS / "_sample_files", llm)

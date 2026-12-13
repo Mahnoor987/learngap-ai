@@ -60,7 +60,7 @@ class Assistant:
         for n in names:
             hits += self._retriever(n).search(query, k=k)
         hits.sort(key=lambda h: h["score"], reverse=True)
-        return {"hits": hits[:k]}
+        return {"hits": hits[:k], "query": query}
 
     def get_mastery(self, course=None, topic=None):
         names = [course] if course in self.courses else list(self.courses)
@@ -161,6 +161,51 @@ class Assistant:
             f"Be concise.\n\nFacts:\n{facts}\n\nQuestion: {message}")
         return llm_text or self._offline_text(results)
 
+    _STOP = set("a an and are as at be by can do does for from how i in is it its me of on or that the this to was what when where which who why with you your explain tell about".split())
+
+    def _extractive_answer(self, res):
+        """The answer without a language model: the sentences of the student's own slides that best match the question,
+        each with its source, then where the topic shows up in graded work. Nothing is invented, because every word is quoted."""
+        hits = res.get("hits", [])
+        query = res.get("query", "")
+        if not hits:
+            return ("I could not find that in your uploaded material. Try different words, or check that the course "
+                    "has its slides or notes uploaded.")
+        words = {w for w in re.findall(r"[a-z][a-z0-9\-]+", query.lower()) if w not in self._STOP and len(w) > 2}
+        teach = [h for h in hits if h.get("kind") in ("slides", "notes", None)]
+        graded = [h for h in hits if h.get("kind") not in ("slides", "notes", None)]
+        picked = []
+        for rank, h in enumerate(teach):
+            text = re.sub(r"^\s*(?:#+\s*)?lecture\s+\d+\s*:[^\n]*\n?", "", h["text"].strip(), flags=re.I)  # drop the slide heading line
+            for j, sent in enumerate(re.split(r"(?<=[.!?])\s+", " ".join(text.split()))):
+                if len(sent) < 25:
+                    continue
+                low = sent.lower()
+                overlap = sum(1 for w in words if w in low)
+                picked.append((overlap * 2 - rank * 0.5 - j * 0.1 + h["score"], sent, h["label"]))
+        picked.sort(key=lambda x: x[0], reverse=True)
+        lines, seen = [], set()
+        for _, sent, label in picked:
+            if sent in seen:
+                continue
+            seen.add(sent)
+            lines.append(f"- {sent} [{label}]")
+            if len(lines) == 3:
+                break
+        out = []
+        if lines:
+            out.append("From your slides and notes:\n" + "\n".join(lines))
+            more = [h["label"] for h in teach[:3]]
+            out.append("Read more: " + "; ".join(dict.fromkeys(more)) + ".")
+        else:
+            out.append("Your slides and notes did not match this closely. These are the nearest passages from your graded work.")
+        if graded:
+            g = graded[0]
+            first = " ".join(g["text"].split())
+            out.append(f"It also shows up in your graded work: {g['label']} ({first[:140].rstrip()}…)")
+        out.append(":gray[Offline answer: these are sentences quoted from your own material. Add a Gemini key to get a written explanation.]")
+        return "\n\n".join(out)
+
     def _facts(self, results):
         lines = []
         for name, res in results:
@@ -174,11 +219,7 @@ class Assistant:
         parts = []
         for name, res in results:
             if "hits" in res:
-                if not res["hits"]:
-                    parts.append("I could not find that in your uploaded material.")
-                else:
-                    parts.append("Here is what your material says:\n" + "\n".join(
-                        f"- {h['label']}: {h['text'][:200].strip()}…" for h in res["hits"][:3]))
+                parts.append(self._extractive_answer(res))
             elif name == "get_ranking":
                 parts.append("Courses by marks at risk:\n" + "\n".join(
                     f"- {r['course']}: mastery {r['mean']:.0%}, {r['risk']:.1f} grade points at risk" for r in res["rows"]))

@@ -23,6 +23,21 @@ an assignment and a midterm with marks, plus an exam date. Each sample student h
 probability) so you can watch the root-cause analysis find it. The files are in [`sample_data/`](sample_data); nothing
 in them is real course material or real marks.
 
+
+## Design choices
+
+**Why there is no vector database (ChromaDB).** The search keeps every chunk's vector in memory and compares a question
+with all of them in one matrix multiplication. For one student's courses (a 400-page book is about 800 to 1,500 chunks)
+that takes a few milliseconds, builds in a fraction of a second and needs no extra service, so a vector database would
+add a dependency and a second copy of the data without a visible speed-up. Embeddings are cached on disk, so they are
+not recomputed. A vector store such as ChromaDB would pay off with hundreds of thousands of chunks, several students
+sharing one index, or an index that must update without rebuilding; it is listed as future work and the retriever is
+a separate module, so it could be swapped in later.
+
+**Everything works without an API key.** Reading files, topic discovery, the prerequisite graph, mastery, the study plan
+and search use no language model. Without a key, Ask LearnGap quotes the best-matching sentences from the student's own
+slides with their sources instead of writing a new answer.
+
 ## Using it
 1. **My Courses** > *Load the 3 sample courses* to see everything working straight away.
 2. For your own courses, either upload files on the *Files* tab, or put each course in its own folder

@@ -176,3 +176,14 @@ def test_sample_stories_root_causes():
         names = {k["id"]: k["name"] for k in c["concepts"]}
         rc = diagnose.root_causes(diagnose.build_graph(c), est)
         assert expected in {names[r["concept"]] for r in rc[:2]}, name
+
+
+def test_ask_works_offline_and_quotes_slides():
+    from learngap.assistant import Assistant
+    courses = _all_samples()
+    bot = Assistant(courses, None, [])
+    r = bot.ask("what is a left join")
+    assert "LEFT JOIN" in r["text"] and "Week 5 page.html" in r["text"]
+    assert r["sources"]
+    empty = bot.ask("zzzz qqqq")
+    assert "could not find" in empty["text"].lower()

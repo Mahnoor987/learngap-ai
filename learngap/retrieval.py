@@ -80,6 +80,6 @@ class Retriever:
                 if len(hits) >= k:
                     break
                 continue
-            hits.append({"score": float(s[i]), "doc": c["doc"], "locator": c["locator"], "text": c["text"],
+            hits.append({"score": float(s[i]), "doc": c["doc"], "locator": c["locator"], "text": c["text"], "kind": c["kind"],
                          "course": self.course["name"], "label": f"{c['doc']} · {c['locator']}"})
         return hits

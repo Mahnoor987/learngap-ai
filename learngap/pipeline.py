@@ -213,6 +213,18 @@ ML_SAMPLE_NAME = "Machine Learning (sample)"
 ML_EXAM_IN_DAYS = 16
 
 
+def is_sample(name: str) -> bool:
+    return name.endswith("(sample)")
+
+
+def remove_samples(store) -> list[str]:
+    """Delete the demo courses, so the student's own courses are never mixed with them. Returns the names removed."""
+    gone = [n for n in store.list_courses() if is_sample(n)]
+    for n in gone:
+        store.delete(n)
+    return gone
+
+
 def load_sample_course(store, name: str, folder, llm=None, today=None) -> dict:
     """Build one of the extra sample courses (Tools and Techniques, Statistical and Mathematical Methods)."""
     import datetime as dt

@@ -997,13 +997,26 @@ elif page == "My Courses":
     with top[0]:
         new = st.text_input("Add a course", placeholder="e.g. Machine Learning")
         if st.button("Create course") and new.strip():
+            gone = pipeline.remove_samples(store)   # your own course replaces the demo courses
             store.save(new_course(new.strip()))
             st.session_state["focus_course"] = new.strip()
+            if gone:
+                st.session_state["sync_msg"] = "The sample courses were removed, so they do not mix with your own."
             st.rerun()
     with top[1]:
         st.write("")
         st.write("")
-        if st.button("Load the 3 sample courses"):
+        names_now = store.list_courses()
+        has_real = any(not pipeline.is_sample(n) for n in names_now)
+        has_sample = any(pipeline.is_sample(n) for n in names_now)
+        if has_real:
+            st.caption("The sample courses are only for trying the app. They are not offered while you have your own courses.")
+        elif has_sample:
+            if st.button("Remove the sample courses"):
+                pipeline.remove_samples(store)
+                st.session_state.pop("focus_course", None)
+                st.rerun()
+        elif st.button("Load the 3 sample courses"):
             with st.spinner("Building the sample courses (slides, PDFs, HTML pages, a notebook and graded work)…"):
                 pipeline.load_all_samples(store, MATERIALS / "_sample_files", llm)
             st.session_state["focus_course"] = "Machine Learning (sample)"
@@ -1063,6 +1076,9 @@ elif page == "My Courses":
                                 st.dataframe(pd.DataFrame(out["skipped"]), hide_index=True, width="stretch")
                         if not c["components"]:
                             st.info(f"Set the grading weights for {nm} in its Grading setup tab so imported marks count.")
+                    if pipeline.remove_samples(store):
+                        st.info("The sample courses were removed, so they do not mix with your synced courses. The lists update on your next click.")
+                        st.session_state.pop("focus_course", None)
                 if c2.button("Disconnect Google"):
                     classroom.disconnect()
                     st.session_state.pop("gc_courses", None)

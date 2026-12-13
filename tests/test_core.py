@@ -187,3 +187,15 @@ def test_ask_works_offline_and_quotes_slides():
     assert r["sources"]
     empty = bot.ask("zzzz qqqq")
     assert "could not find" in empty["text"].lower()
+
+
+def test_remove_samples_keeps_real_courses():
+    import tempfile
+    from pathlib import Path
+    tmp = Path(tempfile.mkdtemp())
+    store = Store(tmp)
+    pipeline.load_all_samples(store, tmp / "files")
+    store.save(pipeline.new_course("My own course"))
+    gone = pipeline.remove_samples(store)
+    assert len(gone) == 3 and all(pipeline.is_sample(n) for n in gone)
+    assert store.list_courses() == ["My own course"]
